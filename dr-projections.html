@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dominican Republic — 12-Month Projections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg-primary:#0c0e12;--bg-secondary:#14171d;--bg-card:#1a1e26;--bg-input:#0f1217;--border:#2a2f3a;--border-soft:#20242d;--text-primary:#e7eaf0;--text-muted:#8a909e;--text-faint:#5b606c;--accent-blue:#4f8cff;--accent-green:#2ec27e;--accent-red:#f0584a;--accent-amber:#f0a84a;--accent-purple:#a779ff;--con:#f0a84a;--base:#4f8cff;--agg:#2ec27e;--shadow:0 1px 0 rgba(255,255,255,.02),0 8px 30px rgba(0,0,0,.35);}
+[data-theme="light"]{--bg-primary:#f4f5f7;--bg-secondary:#fff;--bg-card:#fff;--bg-input:#f0f1f4;--border:#d9dce3;--border-soft:#e7e9ee;--text-primary:#11141a;--text-muted:#5b626f;--text-faint:#98a0ad;--shadow:0 1px 0 rgba(0,0,0,.02),0 6px 24px rgba(0,0,0,.08);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 80px;}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--bg-secondary),var(--bg-primary));padding:26px 32px 22px;position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);}
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;max-width:1360px;margin:0 auto;}
+.title-block h1{font-size:22px;font-weight:700;letter-spacing:-.4px;}
+.title-block h1 .flag{color:var(--accent-blue);}
+.subtitle{color:var(--text-muted);font-size:13px;margin-top:4px;}
+.badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.badge{font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);background:var(--bg-card);}
+.badge.warn{color:var(--accent-amber);border-color:rgba(240,168,74,.35);background:rgba(240,168,74,.08);}
+.head-controls{display:flex;gap:8px;align-items:center;}
+.btn{font-family:inherit;font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);cursor:pointer;transition:.15s;white-space:nowrap;}
+.btn:hover{border-color:var(--accent-blue);}
+.btn.ghost{background:transparent;}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px;}
+section{margin-top:28px;}
+.sec-title{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-faint);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border-soft);}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-card.con::before{background:var(--con);}.kpi-card.base::before{background:var(--base);}.kpi-card.agg::before{background:var(--agg);}
+.kpi-name{font-size:13px;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;}
+.dot{width:9px;height:9px;border-radius:50%;}
+.con .dot{background:var(--con);}.base .dot{background:var(--base);}.agg .dot{background:var(--agg);}
+.kpi-sub{font-size:11px;color:var(--text-faint);margin-top:2px;}
+.kpi-headline{font-size:30px;font-weight:600;margin-top:16px;letter-spacing:-.5px;}
+.kpi-headline .unit{font-size:14px;color:var(--text-muted);font-weight:500;}
+.kpi-rows{margin-top:14px;border-top:1px solid var(--border-soft);padding-top:12px;display:grid;gap:7px;}
+.kpi-line{display:flex;justify-content:space-between;font-size:12.5px;}
+.kpi-line .lbl{color:var(--text-muted);}
+.kpi-line .val{font-weight:500;}
+.cash-pos{color:var(--accent-green);}.cash-neg{color:var(--accent-red);}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px 24px 18px;box-shadow:var(--shadow);}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:12px;}
+.chart-head h3{font-size:15px;font-weight:600;}
+.chart-toggle{display:flex;gap:4px;background:var(--bg-input);padding:4px;border-radius:9px;border:1px solid var(--border-soft);flex-wrap:wrap;}
+.chart-toggle button{font-family:inherit;font-size:12px;font-weight:500;padding:6px 12px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;}
+.chart-toggle button.active{background:var(--bg-card);color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.chart-box{position:relative;height:360px;margin-top:6px;}
+.handoff-note{font-size:11.5px;color:var(--text-faint);margin-top:10px;text-align:center;}
+.assump-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.assump-table{width:100%;border-collapse:collapse;}
+.assump-table th,.assump-table td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--border-soft);}
+.assump-table thead th{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-faint);font-weight:600;}
+.assump-table thead th.scen{text-align:center;}
+.col-con{color:var(--con);}.col-base{color:var(--base);}.col-agg{color:var(--agg);}
+.assump-table tbody tr:last-child td{border-bottom:none;}
+.lever-name{font-size:13.5px;font-weight:500;}
+.lever-hint{font-size:11px;color:var(--text-faint);margin-top:1px;}
+.assump-table td.inp{text-align:center;}
+.assump-table input{font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:500;width:92px;text-align:center;padding:7px 6px;border-radius:7px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);transition:.15s;font-variant-numeric:tabular-nums;}
+.assump-table input:focus{outline:none;border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(79,140,255,.15);}
+.global-group{margin-bottom:18px;}
+.gg-head{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.gg-readout{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:2px 9px;border-radius:6px;background:rgba(79,140,255,.12);color:var(--accent-blue);text-transform:none;letter-spacing:0;}
+.gg-readout.purple{background:rgba(167,121,255,.14);color:var(--accent-purple);}
+.global-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.global-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);}
+.global-item label{font-size:12px;color:var(--text-muted);display:block;margin-bottom:7px;font-weight:500;}
+.global-item input{width:100%;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;padding:8px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);}
+.global-item input:focus{outline:none;border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(79,140,255,.15);}
+.global-item .hint{font-size:10.5px;color:var(--text-faint);margin-top:5px;}
+.global-item.flag{border-color:rgba(240,168,74,.4);}
+.global-item.crm{border-color:rgba(167,121,255,.4);}
+.month-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.month-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-soft);flex-wrap:wrap;gap:10px;}
+.month-head h3{font-size:15px;font-weight:600;}
+.scen-select{display:flex;gap:4px;background:var(--bg-input);padding:4px;border-radius:9px;border:1px solid var(--border-soft);}
+.scen-select button{font-family:inherit;font-size:12px;font-weight:500;padding:6px 14px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;}
+.scen-select button.active.con{background:rgba(240,168,74,.16);color:var(--con);}
+.scen-select button.active.base{background:rgba(79,140,255,.16);color:var(--base);}
+.scen-select button.active.agg{background:rgba(46,194,126,.16);color:var(--agg);}
+.tbl-scroll{overflow-x:auto;}
+.month-table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+.month-table th,.month-table td{padding:10px 14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.month-table th{font-family:'IBM Plex Sans',sans-serif;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--text-faint);font-weight:600;border-bottom:1px solid var(--border);}
+.month-table th:first-child,.month-table td:first-child{text-align:left;}
+.month-table tbody tr{border-bottom:1px solid var(--border-soft);}
+.month-table tbody tr:hover{background:rgba(255,255,255,.015);}
+.month-table .phase-cap td:first-child::before{content:'●';color:var(--accent-amber);margin-right:7px;font-size:9px;vertical-align:middle;}
+.month-table .phase-self td:first-child::before{content:'●';color:var(--accent-green);margin-right:7px;font-size:9px;vertical-align:middle;}
+.month-table tr.handoff td{border-top:2px dashed var(--accent-blue);}
+.col-emph{color:var(--text-primary);font-weight:600;}
+.col-crm{color:var(--accent-purple);}
+.legend-cap{font-size:11px;color:var(--text-faint);padding:12px 20px;display:flex;gap:18px;flex-wrap:wrap;}
+.legend-cap span::before{content:'●';margin-right:6px;font-size:9px;}
+.legend-cap .lc-cap::before{color:var(--accent-amber);}
+.legend-cap .lc-self::before{color:var(--accent-green);}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.insight-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);}
+.insight-card h4{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.insight-card h4 .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;}
+.ic.blue{background:rgba(79,140,255,.14);color:var(--accent-blue);}
+.ic.amber{background:rgba(240,168,74,.14);color:var(--accent-amber);}
+.ic.green{background:rgba(46,194,126,.14);color:var(--accent-green);}
+.ic.purple{background:rgba(167,121,255,.14);color:var(--accent-purple);}
+.insight-card p{font-size:13px;color:var(--text-muted);line-height:1.6;}
+.insight-card p strong{color:var(--text-primary);font-weight:600;}
+.thresh-row{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--border-soft);}
+.thresh-row:last-child{border-bottom:none;}
+.wf-row{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 0;}
+.wf-row.wf-total{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;font-weight:600;}
+footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px solid var(--border-soft);color:var(--text-faint);font-size:11.5px;line-height:1.6;}
+.exec{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.exec-top{padding:22px 26px 20px;border-bottom:1px solid var(--border-soft);}
+.exec-top h2{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px;}
+.exec-top .lede{font-size:13.5px;color:var(--text-muted);line-height:1.65;max-width:880px;}
+.exec-verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--border-soft);}
+.verdict{padding:18px 22px;border-right:1px solid var(--border-soft);}
+.verdict:last-child{border-right:none;}
+.verdict .vh{font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.verdict.con .vh{color:var(--con);}.verdict.base .vh{color:var(--base);}.verdict.agg .vh{color:var(--agg);}
+.verdict .vbig{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-.5px;}
+.verdict .vbig small{font-size:12px;color:var(--text-muted);font-weight:500;}
+.verdict .vtake{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;}
+.verdict .vtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-top:10px;}
+.vtag.go{background:rgba(46,194,126,.14);color:var(--accent-green);}
+.vtag.watch{background:rgba(240,168,74,.14);color:var(--accent-amber);}
+.vtag.no{background:rgba(240,88,74,.14);color:var(--accent-red);}
+.exec-cols{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.exec-col{padding:20px 26px;}
+.exec-col:first-child{border-right:1px solid var(--border-soft);}
+.exec-col h3{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--text-faint);margin-bottom:12px;}
+.exec-li{display:flex;gap:10px;font-size:12.5px;color:var(--text-muted);line-height:1.55;margin-bottom:10px;}
+.exec-li .k{color:var(--accent-blue);font-weight:700;flex-shrink:0;}
+.exec-li strong{color:var(--text-primary);font-weight:600;}
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;}
+.param{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border-soft);}
+.param .pl{color:var(--text-muted);}
+.param .pv{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+@media (max-width:920px){.exec-verdicts,.exec-cols{grid-template-columns:1fr;}.verdict,.exec-col:first-child{border-right:none;border-bottom:1px solid var(--border-soft);}.param-grid{grid-template-columns:1fr;}}
+@media (max-width:920px){.kpi-grid,.insight-grid{grid-template-columns:1fr;}header,.wrap{padding-left:18px;padding-right:18px;}}
+.kpi-caption{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.kpi-caption .cap-box{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:10px;padding:12px 16px;font-size:12.5px;color:var(--text-muted);line-height:1.55;}
+.kpi-caption .cap-box strong{color:var(--text-primary);font-weight:600;}
+.kpi-caption .cap-box .ct{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--text-faint);display:block;margin-bottom:5px;}
+@media (max-width:920px){.kpi-caption{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div class="title-block">
+      <h1><span class="flag">&#127465;&#127476;</span> Dominican Republic &mdash; 12-Month Projections</h1>
+      <div class="subtitle">Acquisition + CRM/retention split &middot; full P&amp;L to after-tax cash &middot; Appuesta launch planning</div>
+      <div class="badges">
+        <span class="badge warn">Internal discussion only</span>
+        <span class="badge">Acquisition &amp; CRM split</span>
+        <span class="badge">DR gaming tax 10% &middot; corp 29%</span>
+        <span class="badge">Live-editable</span>
+      </div>
+    </div>
+    <div class="head-controls">
+      <button class="btn ghost" id="themeBtn">&#9680; Theme</button>
+      <button class="btn" id="resetBtn">&#8635; Reset</button>
+      <button class="btn" onclick="window.print()">&#9113; Print</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section>
+    <div class="sec-title">Executive Summary</div>
+    <div class="exec" id="execSummary"></div>
+  </section>
+  <section>
+    <div class="sec-title">Year-End Headline &mdash; Month-12 GGR Run-Rate</div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="kpi-caption" id="kpiCaption"></div>
+  </section>
+  <section>
+    <div class="sec-title">Monthly Trajectory</div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3 id="chartTitle">Gross Gaming Revenue &middot; Months 1&ndash;12</h3>
+        <div class="chart-toggle" id="chartToggle">
+          <button data-metric="ggr" class="active">GGR</button>
+          <button data-metric="contribution">Contribution</button>
+          <button data-metric="aftertax">After-tax cash</button>
+          <button data-metric="active">Active players</button>
+          <button data-metric="acq">Acquisition $</button>
+          <button data-metric="crm">CRM $</button>
+          <button data-metric="cpa">Paid CPA</button>
+          <button data-metric="cumggr">Cumulative GGR</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="mainChart"></canvas></div>
+      <div class="handoff-note">Capital funds acquisition steadily all year. The dashed line marks month 7, when reinvested profit begins stacking on top &mdash; which is why growth accelerates in the second half.</div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-title">Scenario Assumptions <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-faint)">&mdash; edit any cell, everything recalculates live</span></div>
+    <div class="assump-card">
+      <table class="assump-table">
+        <thead><tr><th style="width:42%">Lever</th><th class="scen col-con">Conservative</th><th class="scen col-base">Base</th><th class="scen col-agg">Aggressive</th></tr></thead>
+        <tbody id="assumpBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <div class="sec-title">Shared Inputs</div>
+    <div class="global-group">
+      <div class="gg-head">Acquisition &amp; funding</div>
+      <div class="global-row">
+        <div class="global-item"><label>Acquisition capital, full year (USD)</label><input type="number" id="g_capital" value="200000" step="10000"><div class="hint">Spread evenly across all 12 months (~$16.7k/mo baseline). Reinvested revenue stacks on top from month 7.</div></div>
+        <div class="global-item"><label>Billboard gift, total value (USD)</label><input type="number" id="g_billboard" value="100000" step="10000"><div class="hint">Friends <label>Billboard gift, mo 1&ndash;6 (USD)</label><input type="number" id="g_billboard" value="100000" step="10000"><div class="hint">Friends &amp; family. CPA reducer, not cash.</div>amp; family. Brand instrument: ramping effect that builds recognition <label>Billboard gift, mo 1&ndash;6 (USD)</label><input type="number" id="g_billboard" value="100000" step="10000"><div class="hint">Friends &amp; family. CPA reducer, not cash.</div>amp; lifts word-of-mouth, not a day-one performance channel.</div></div>
+        <div class="global-item"><label>Billboard efficiency (%)</label><input type="number" id="g_billeff" value="60" step="5" min="0" max="100"><div class="hint">Brand reach vs. a paid dollar.</div></div>
+        <div class="global-item flag"><label>Serviceable player ceiling &#9888;</label><input type="number" id="g_ceiling" value="30000" step="5000" min="500"><div class="hint">Appuesta's sustainable active base at saturation. ~8% of the ~400k DR online market. Adjust to your share view.</div></div>
+      </div>
+    </div>
+    <div class="global-group">
+      <div class="gg-head">CRM / retention &mdash; the second spend line <span class="gg-readout purple" id="upliftReadout">+0 pts</span></div>
+      <div class="global-row">
+        <div class="global-item crm"><label>CRM spend / active player / mo (USD)</label><input type="number" id="g_crmspend" value="5" step="1" min="0"><div class="hint">Lifecycle, VIP, win-back. Lifts retention with diminishing returns. Total $/mo scales with the base.</div></div>
+        <div class="global-item crm"><label>Max retention uplift from CRM (pts)</label><input type="number" id="g_crmmax" value="18" step="1" min="0" max="40"><div class="hint">Ceiling of points good CRM can add. The optimism dial &mdash; capped at 92% effective.</div></div>
+      </div>
+    </div>
+    <div class="global-group">
+      <div class="gg-head">Brand &amp; organic growth &mdash; CPA falls, word-of-mouth compounds <span class="gg-readout purple" id="brandReadout">CPA &minus;0%/mo</span></div>
+      <div class="global-row">
+        <div class="global-item crm"><label>Organic / referral FTDs (% of base/mo)</label><input type="number" id="g_orgrate" value="3" step="0.5" min="0" max="30"><div class="hint">Free signups from word-of-mouth, VIP &amp; referral. Scales with the active base &mdash; the flywheel.</div></div>
+        <div class="global-item crm"><label>Monthly paid-CPA decline (%)</label><input type="number" id="g_cpadecline" value="2" step="0.5" min="0" max="15"><div class="hint">Brand recognition, reusable content, enduring billboards. Floored at 40% of starting CPA.</div></div>
+      </div>
+    </div>
+    <div class="global-group">
+      <div class="gg-head">Margin &mdash; deductions from GGR <span class="gg-readout" id="contribReadout">contribution: 40%</span></div>
+      <div class="global-row">
+        <div class="global-item"><label>Bonus load &mdash; GGR&rarr;NGR (%)</label><input type="number" id="g_bonus" value="30" step="1" min="0" max="100"><div class="hint">Biggest lever. ~30% &rarr; 70% NGR.</div></div>
+        <div class="global-item"><label>Provider rev share (% of GGR)</label><input type="number" id="g_revshare" value="17" step="1" min="0" max="100"><div class="hint">Platform/provider split.</div></div>
+        <div class="global-item flag"><label>DR gaming tax (% of GGR) &#9888;</label><input type="number" id="g_gamingtax" value="10" step="1" min="0" max="100"><div class="hint">10% online (Ley 139-11). Risk: 29% if land-based rate applies.</div></div>
+        <div class="global-item"><label>Payment processing (% of GGR)</label><input type="number" id="g_psp" value="3" step="0.5" min="0" max="100"><div class="hint">D24 + Coinspaid. Small.</div></div>
+      </div>
+    </div>
+    <div class="global-group">
+      <div class="gg-head">Fixed costs, tax &amp; loyalty <span class="gg-readout" id="loyReadout">loyalty &times;1.25</span></div>
+      <div class="global-row">
+        <div class="global-item flag"><label>Fixed opex / month (USD) &#9888;</label><input type="number" id="g_fixedopex" value="15000" step="1000" min="0"><div class="hint">Personnel, tech, G&amp;A (ex-marketing/CRM). Placeholder.</div></div>
+        <div class="global-item"><label>Corporate tax (% of profit)</label><input type="number" id="g_corptax" value="29" step="1" min="0" max="100"><div class="hint">On positive pre-tax profit only.</div></div>
+        <div class="global-item"><label>Loyal cohort (% of base)</label><input type="number" id="g_loyalpct" value="25" step="5" min="0" max="100"><div class="hint">Share of players who become high-value.</div></div>
+        <div class="global-item"><label>Loyal MRPU multiplier (&times;)</label><input type="number" id="g_loyalmult" value="2" step="0.25" min="1"><div class="hint">Lifts blended MRPU.</div></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-title">Month-by-Month Detail</div>
+    <div class="month-card">
+      <div class="month-head">
+        <h3>Monthly P&amp;L</h3>
+        <div class="scen-select" id="scenSelect">
+          <button data-scen="con" class="con">Conservative</button>
+          <button data-scen="base" class="base active">Base</button>
+          <button data-scen="agg" class="agg">Aggressive</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="month-table">
+          <thead><tr><th>Month</th><th>Acquisition</th><th>CRM</th><th>Active</th><th>GGR</th><th>Contribution</th><th>After-tax cash</th></tr></thead>
+          <tbody id="monthBody"></tbody>
+        </table>
+      </div>
+      <div class="legend-cap">
+        <span class="lc-cap">Mo 1<span class="lc-cap">Mo 1&ndash;6 &middot; acquisition from $200k capital (excluded from cash; external funding)</span>ndash;6 <span class="lc-cap">Mo 1&ndash;6 &middot; acquisition from $200k capital (excluded from cash; external funding)</span>middot; acquisition funded by capital baseline (~$16.7k/mo, external; excluded from cash)</span>
+        <span class="lc-self">Mo 7<span class="lc-self">Mo 7&ndash;12 &middot; acquisition self-funded &middot; CRM is a cash cost every month</span>ndash;12 <span class="lc-self">Mo 7&ndash;12 &middot; acquisition self-funded &middot; CRM is a cash cost every month</span>middot; capital baseline + reinvested revenue stacked on top <span class="lc-self">Mo 7&ndash;12 &middot; acquisition self-funded &middot; CRM is a cash cost every month</span>middot; CRM is a cash cost every month</span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-title">Read This Before You Present It</div>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h4><span class="ic purple">&#10227;</span> CRM is the cheaper lever &mdash; and it has a sweet spot</h4>
+        <p>Acquisition refills a leaky bucket; CRM patches the bucket. Spending on retention lifts the rate (diminishing returns), which shrinks churn-replacement AND grows the base. But past the sweet spot, CRM cost outruns the benefit. Effective retention &amp; CRM cost at M12:</p>
+        <div style="margin-top:10px" id="crmBox"></div>
+      </div>
+      <div class="insight-card">
+        <h4><span class="ic green">&#9678;</span> Does the cash beat CPA? (CRM-boosted payback)</h4>
+        <p style="margin-bottom:10px">Contribution per player &asymp; eff. MRPU &divide; (1 &minus; CRM-boosted retention) &times; margin. Higher retention directly lifts this. Above 1.0&times; CPA = profitable per player:</p>
+        <div id="payBox"></div>
+      </div>
+      <div class="insight-card">
+        <h4><span class="ic amber">&#9617;</span> Margin waterfall &mdash; where each GGR dollar goes</h4>
+        <p style="margin-bottom:10px">Bonuses are the biggest lever, then provider rev share, then gaming tax. Per $100 of GGR:</p>
+        <div id="wfBox"></div>
+      </div>
+      <div class="insight-card">
+        <h4><span class="ic amber">&#9888;</span> What drives full-year cash</h4>
+        <p>With capital now funding acquisition all year and reinvested revenue stacking on from month 7, the base climbs through month 12 instead of fading. Full-year after-tax cash:</p>
+        <div style="margin-top:10px" id="cashBox"></div>
+        <p style="margin-top:10px">Stack the levers: CRM-led retention + bonus discipline + lean opex is what turns "fades" into "self-sustains."</p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    Prepared for internal Appuesta discussion. <strong>Model:</strong> effective retention = scenario retention + CRM uplift, where uplift = max-uplift &times; (1 &minus; e^(&minus;CRM-$-per-active &divide; 6)), capped at 92%. Active base decays at effective retention; new FTDs = paid (acquisition &divide; declining CPA &times; saturation) + organic (organic-rate &times; active &times; saturation, free); GGR = active &times; effective MRPU (base &times; loyalty). Paid CPA declines each month toward a floor of 40% of the starting CPA (brand/content compounding); organic FTDs from word-of-mouth/referral scale with the base. Contribution = GGR &times; (1 &minus; bonus &minus; rev-share &minus; gaming tax &minus; PSP). CRM cost = CRM-$-per-active &times; active, charged every month. Acquisition capital ($200k) is spread evenly over all 12 months (~$16.7k/mo); from month 7, reinvested revenue = reinvest% Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).times; (contribution Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; opex Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; CRM) stacks on top. The capital portion is external funding (not a cash cost); only reinvested revenue is a cash outflow. Billboards are modeled as a brand instrument: a ramping effect (building to full by month 6) that adds modest direct FTDs and lifts the organic word-of-mouth rate. After-tax applies corp rate to positive pre-tax profit. Gaming tax, ceiling, fixed opex and the CRM response curve are assumptions &mdash; stress them.
+  </footer>
+</div>
+<script>
+const DEFAULTS={
+  con:{cpa:90,ret:42,mrpu:45,ramp:3,reinvest:85,floor:0},
+  base:{cpa:55,ret:52,mrpu:50,ramp:3,reinvest:85,floor:0},
+  agg:{cpa:48,ret:58,mrpu:60,ramp:2,reinvest:85,floor:0},
+};
+const GLOBAL_DEFAULTS={capital:200000,billboard:100000,billeff:60,ceiling:30000,crmspend:5,crmmax:18,bonus:30,revshare:17,gamingtax:10,psp:3,fixedopex:15000,corptax:29,loyalpct:25,loyalmult:2,orgrate:3,cpadecline:2};
+let S=JSON.parse(JSON.stringify(DEFAULTS));
+let G={...GLOBAL_DEFAULTS};
+let chartMetric='ggr',activeScen='base';
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+const SCEN_META={con:{label:'Conservative',color:getCSS('--con')},base:{label:'Base',color:getCSS('--base')},agg:{label:'Aggressive',color:getCSS('--agg')}};
+const LEVERS=[
+  {key:'cpa',name:'Blended CPA',hint:'Cost per first-time depositor (USD)'},
+  {key:'ret',name:'Base monthly retention',hint:'% retained next month, BEFORE CRM uplift'},
+  {key:'mrpu',name:'MRPU &mdash; monthly GGR per active player',hint:'Base monthly GGR per active player (USD), before loyalty'},
+  {key:'reinvest',name:'Reinvest % of free cash (mo 7&ndash;12)',hint:'Share of (contribution &minus; opex &minus; CRM) put into acquisition'},
+  {key:'floor',name:'Acquisition floor / month',hint:'Optional minimum monthly spend (USD). Capital baseline usually exceeds this.'},
+];
+const CAP=6,TOT=12,CRM_SCALE=6,CPA_FLOOR_PCT=0.40;
+function loyaltyFactor(){return 1+(G.loyalpct/100)*(G.loyalmult-1);}
+function contribMargin(){return Math.max(0,1-(G.bonus+G.revshare+G.gamingtax+G.psp)/100);}
+function crmUplift(){return (G.crmmax/100)*(1-Math.exp(-G.crmspend/CRM_SCALE));}
+function project(p){
+  const cpa0=p.cpa,reinvest=p.reinvest/100,floor=p.floor;
+  const effRet=Math.min(0.92,p.ret/100+crmUplift());
+  const effMrpu=p.mrpu*loyaltyFactor(),cm=contribMargin(),ceil=Math.max(1,G.ceiling),fixed=G.fixedopex,tax=G.corptax/100;
+  const cpaFloor=cpa0*CPA_FLOOR_PCT,decline=G.cpadecline/100,orgRate=G.orgrate/100;
+  const capMonthly=G.capital/TOT,billEff=G.billeff/100;          // $200k capital spread across all 12 months
+  // billboard: brand instrument, ramps to full impact by month 6 then holds
+  const bw=[];for(let m=0;m<TOT;m++)bw.push(Math.min(1,(m+1)/6));
+  const bwSum=bw.reduce((a,b)=>a+b,0);
+  let active=0,cumGGR=0,freeForAcqPrev=0,paidTot=0,orgTot=0;const rows=[];
+  for(let m=0;m<TOT;m++){
+    const cpaT=Math.max(cpaFloor,cpa0*Math.pow(1-decline,m)); // brand/content: paid CPA falls over time
+    // funding: capital baseline every month; from month 7, reinvested revenue STACKS on top
+    const reinvSpent=(m>=CAP)?reinvest*Math.max(0,freeForAcqPrev):0;
+    const acq=Math.max(floor,capMonthly+reinvSpent);
+    // billboard = ramping brand effect: modest direct FTDs (weak early) + organic flywheel boost (grows)
+    const billMonthVal=G.billboard*(bw[m]/bwSum);
+    const billFtd=(billMonthVal*billEff)/cpaT;
+    const orgBoost=orgRate*bw[m]*0.5;                         // brand-recognition lifts word-of-mouth up to +50%
+    const sat=Math.max(0,1-active/ceil);
+    const paidFtd=(acq/cpaT)*sat + billFtd*sat;
+    const orgFtd=(orgRate+orgBoost)*active*sat;               // word-of-mouth/referral flywheel (free, scales with base)
+    active=active*effRet+paidFtd+orgFtd;
+    const ggr=active*effMrpu;
+    const contribution=ggr*cm;
+    const crmCost=G.crmspend*active;
+    const freeForAcq=contribution-fixed-crmCost;
+    // capital portion is external funding (not a cash cost); only reinvested revenue is a cash outflow
+    const preTax=contribution-fixed-crmCost-reinvSpent;
+    const afterTax=preTax-Math.max(0,preTax)*tax;
+    cumGGR+=ggr;freeForAcqPrev=freeForAcq;paidTot+=paidFtd;orgTot+=orgFtd;
+    rows.push({m:m+1,acq,crmCost,ftd:paidFtd+orgFtd,orgFtd,active,ggr,contribution,preTax,afterTax,cpaT,phase:m<CAP?'cap':'self'});
+  }
+  const ltvContrib=effMrpu/(1-effRet)*cm;
+  return{rows,effRet,effMrpu,cm,peak:Math.max(...rows.map(r=>r.ggr)),
+    ggrM12:rows[TOT-1].ggr,cumGGR,activeM12:rows[TOT-1].active,satM12:rows[TOT-1].active/ceil,
+    crmM12:rows[TOT-1].crmCost,cpaM12:rows[TOT-1].cpaT,
+    orgShare:(paidTot+orgTot)>0?orgTot/(paidTot+orgTot):0,
+    ltvContrib,paybackContrib:ltvContrib/cpa0,
+    afterTaxSelf:rows.filter(r=>r.phase==='self').reduce((a,r)=>a+r.afterTax,0),
+    afterTaxYr:rows.reduce((a,r)=>a+r.afterTax,0)};
+}
+const fmtUSD=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const fmtUSDk=n=>Math.abs(n)>=1e6?(n<0?'-$':'$')+(Math.abs(n)/1e6).toFixed(2)+'M':(n<0?'-$':'$')+Math.round(Math.abs(n)/1000)+'k';
+const fmtNum=n=>Math.round(n).toLocaleString('en-US');
+function renderAssumptions(){
+  const body=document.getElementById('assumpBody');body.innerHTML='';
+  LEVERS.forEach(l=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="lever-name">${l.name}</div><div class="lever-hint">${l.hint}</div></td>`+
+      ['con','base','agg'].map(sc=>`<td class="inp"><input type="number" data-scen="${sc}" data-key="${l.key}" value="${S[sc][l.key]}" step="${l.key==='floor'?'1000':'1'}" min="0"></td>`).join('');
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',e=>{const v=parseFloat(e.target.value);S[e.target.dataset.scen][e.target.dataset.key]=isNaN(v)?0:v;recompute();}));
+}
+function renderExec(R){
+  const verdict=sc=>{const r=R[sc];
+    if(r.paybackContrib>=1&&r.afterTaxYr>=0)return{tag:'go',cls:'go',label:'Viable',take:'Profitable per player and cash-positive across the year.'};
+    if(r.paybackContrib>=1)return{tag:'watch',cls:'watch',label:'Promising',take:'Profitable per player; back-half cash still negative as the base builds.'};
+    if(r.paybackContrib>=0.85)return{tag:'watch',cls:'watch',label:'On the line',take:'Near per-player breakeven; small lever moves flip it positive.'};
+    return{tag:'no',cls:'no',label:'Underwater',take:'Loses money per player at this CPA \u2014 a go/no-go signal, not a tuning problem.'};};
+  const verdicts=['con','base','agg'].map(sc=>{const r=R[sc],v=verdict(sc);
+    return `<div class="verdict ${sc}"><div class="vh"><span class="dot" style="background:var(--${sc})"></span>${SCEN_META[sc].label}</div>
+      <div class="vbig">${fmtUSDk(r.cumGGR)} <small>total yr-1 GGR</small></div>
+      <div class="vtake">M12 run-rate ${fmtUSDk(r.ggrM12)}/mo \u00b7 payback ${r.paybackContrib.toFixed(2)}\u00d7 \u00b7 full-year cash <span style="color:${r.afterTaxYr>=0?'var(--accent-green)':'var(--accent-red)'}">${fmtUSDk(r.afterTaxYr)}</span></div>
+      <span class="vtag ${v.cls}">${v.label}</span></div>`;}).join('');
+  const cm=Math.round(contribMargin()*100);
+  const capMo=Math.round(G.capital/12/100)/10;
+  const params=[
+    ['Money we put in (the year)',fmtUSDk(G.capital)+' ($'+capMo+'k/mo)'],
+    ['Free billboard ads (gift)',fmtUSDk(G.billboard)],
+    ['Cost to sign up a player','$'+S.base.cpa+' (base case)'],
+    ['Players we keep each month',S.base.ret+'% \u2192 '+(R.base.effRet*100).toFixed(0)+'% with CRM'],
+    ['Revenue per player / month','$'+S.base.mrpu+' (base, before loyalty)'],
+    ['Spent on bonuses to players',G.bonus+'% of revenue'],
+    ['Paid to game providers',G.revshare+'% of revenue'],
+    ['DR gambling tax',G.gamingtax+'% of revenue'],
+    ['Card / crypto processing',G.psp+'% of revenue'],
+    ['What we actually keep',cm+' cents per $1 of revenue'],
+    ['Running costs (team, tech)',fmtUSDk(G.fixedopex)+' / month'],
+    ['Loyalty / retention spend','$'+G.crmspend+'/player/mo'],
+    ['Word-of-mouth signups','+'+G.orgrate+'%/mo, grows with the brand'],
+    ['Sign-up cost falls by','\u2212'+G.cpadecline+'%/mo as brand grows'],
+    ['Most we can realistically reach',fmtNum(G.ceiling)+' active players'],
+    ['Company tax on profit',G.corptax+'%'],
+  ].map(([l,v])=>`<div class="param"><span class="pl">${l}</span><span class="pv">${v}</span></div>`).join('');
+  document.getElementById('execSummary').innerHTML=`
+    <div class="exec-top">
+      <h2>Dominican Republic launch \u2014 what the first year could look like</h2>
+      <p class="lede">We're launching an online sportsbook in the Dominican Republic, a market of roughly 400,000 online players. This is a month-by-month projection of three ways the year could go: a <strong style="color:var(--con)">cautious</strong> case, a <strong style="color:var(--base)">middle-of-the-road</strong> case, and an <strong style="color:var(--agg)">optimistic</strong> case. It follows the whole journey \u2014 how many players we sign up, how many stay, how much they spend, and what's left as cash after every cost and tax. The headline number is GGR (gross gaming revenue \u2014 total player losses, i.e. our top-line take before costs). Every number updates instantly if you change an assumption below.</p>
+    </div>
+    <div class="exec-verdicts">${verdicts}</div>
+    <div class="exec-cols">
+      <div class="exec-col">
+        <h3>How we're spending the marketing money</h3>
+        <div class="exec-li"><span class="k">$</span><div><strong>$${Math.round(G.capital/1000)}k of our own money, spread across the whole year</strong> \u2014 about $${capMo}k every month to sign up new players.</div></div>
+        <div class="exec-li"><span class="k">+</span><div><strong>From month 7, we add the profits back in.</strong> Once the business is earning, we reinvest most of that cash into signing up even more players \u2014 on top of the steady monthly amount above. That's what makes the second half of the year grow faster.</div></div>
+        <div class="exec-li"><span class="k">&#9633;</span><div><strong>$${Math.round(G.billboard/1000)}k of free billboard advertising</strong> from friends &amp; family. Billboards don't sign people up overnight \u2014 they build name recognition and that "local, trusted brand" feeling. So we treat them as a slow-burn: small effect early, building over the year, mostly by making <em>word-of-mouth</em> stronger.</div></div>
+        <div class="exec-li"><span class="k">&#10227;</span><div><strong>A separate retention budget</strong> ($${G.crmspend} per active player per month) for loyalty perks, VIP treatment and win-back offers \u2014 keeping players is far cheaper than buying new ones.</div></div>
+      </div>
+      <div class="exec-col">
+        <h3>The key assumptions, in plain numbers</h3>
+        <div class="param-grid">${params}</div>
+        <div class="exec-li" style="margin-top:14px"><span class="k">!</span><div><strong>Three numbers we're still guessing</strong> and should confirm: the realistic player ceiling, our monthly running costs, and the gambling tax (we've used 10%, but it could be 29% if they tax us like the casinos). The word-of-mouth and falling sign-up cost are the optimistic levers \u2014 powerful, but lean hopeful.</div></div>
+      </div>
+    </div>`;
+}
+function renderKPIs(R){
+  const grid=document.getElementById('kpiGrid');grid.innerHTML='';
+  ['con','base','agg'].forEach(sc=>{
+    const r=R[sc];const netCls=r.afterTaxYr>=0?'cash-pos':'cash-neg';const payCls=r.paybackContrib>=1?'cash-pos':'cash-neg';
+    const card=document.createElement('div');card.className=`kpi-card ${sc}`;
+    card.innerHTML=`
+      <div class="kpi-name"><span class="dot"></span>${SCEN_META[sc].label}</div>
+      <div class="kpi-sub">Month-12 GGR run-rate</div>
+      <div class="kpi-headline mono">${fmtUSDk(r.ggrM12)}<span class="unit"> / mo</span></div>
+      <div class="kpi-rows">
+        <div class="kpi-line"><span class="lbl">Peak GGR (month 6)</span><span class="val mono">${fmtUSDk(r.peak)}</span></div>
+        <div class="kpi-line"><span class="lbl">Total GGR (12-mo cumulative)</span><span class="val mono col-emph">${fmtUSDk(r.cumGGR)}</span></div>
+        <div class="kpi-line"><span class="lbl">Retention (base &rarr; w/ CRM)</span><span class="val mono">${S[sc].ret}% &rarr; ${(r.effRet*100).toFixed(0)}%</span></div>
+        <div class="kpi-line"><span class="lbl">After-tax cash (full year)</span><span class="val mono ${netCls}">${fmtUSDk(r.afterTaxYr)}</span></div>
+        <div class="kpi-line"><span class="lbl">Contribution payback / player</span><span class="val mono ${payCls}">${r.paybackContrib.toFixed(2)}&times; CPA</span></div>
+        <div class="kpi-line"><span class="lbl">Active @ M12 (% ceiling)</span><span class="val mono">${fmtNum(r.activeM12)} <span style="color:var(--text-faint)">(${(r.satM12*100).toFixed(0)}%)</span></span></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  const b=R.base, loy=loyaltyFactor();
+  document.getElementById('kpiCaption').innerHTML=`
+    <div class="cap-box"><span class="ct">About the "Retention" line</span>This is the share of active players who stick around to the next month. Left number is the natural rate; right is after our <strong>loyalty &amp; win-back spend</strong> ($${G.crmspend}/player/mo) lifts it \u2014 e.g. base goes <strong>${S.base.ret}% \u2192 ${(b.effRet*100).toFixed(0)}%</strong>. Higher retention compounds hard: keeping players is far cheaper than buying new ones, and a stickier base carries the whole P&amp;L.</div>
+    <div class="cap-box"><span class="ct">About the loyal cohort</span>Not every player is equal. We assume <strong>${G.loyalpct}% become high-value</strong> and spend <strong>${G.loyalmult}\u00d7</strong> a regular player. That pulls the <em>blended</em> revenue-per-player up by <strong>\u00d7${loy.toFixed(2)}</strong> \u2014 so base effective revenue is $${Math.round(S.base.mrpu*loy)}/player/mo, not $${S.base.mrpu}. This VIP core is where most of the profit actually comes from.</div>`;
+}
+function renderMonthTable(R){
+  const r=R[activeScen].rows;const body=document.getElementById('monthBody');body.innerHTML='';
+  r.forEach((row,i)=>{
+    const tr=document.createElement('tr');tr.className=row.phase==='cap'?'phase-cap':'phase-self';
+    if(i===CAP)tr.classList.add('handoff');
+    const atCls=row.afterTax>=0?'':'style="color:var(--accent-red)"';
+    tr.innerHTML=`<td>Month ${row.m}</td><td>${fmtUSD(row.acq)}</td><td class="col-crm">${fmtUSD(row.crmCost)}</td><td>${fmtNum(row.active)}</td><td class="col-emph">${fmtUSD(row.ggr)}</td><td style="color:var(--text-muted)">${fmtUSD(row.contribution)}</td><td ${atCls}>${fmtUSD(row.afterTax)}</td>`;
+    body.appendChild(tr);
+  });
+}
+function renderInsights(R){
+  document.getElementById('crmBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];
+    return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono">${S[sc].ret}% &rarr; <strong style="color:var(--accent-purple)">${(r.effRet*100).toFixed(0)}%</strong> &middot; CRM $${Math.round(r.crmM12/1000)}k/mo</span></div>`;}).join('');
+  document.getElementById('payBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];const ok=r.paybackContrib>=1;
+    return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono"><strong style="color:${ok?'var(--accent-green)':'var(--accent-red)'}">${r.paybackContrib.toFixed(2)}&times;</strong> &middot; LTV $${Math.round(r.ltvContrib)} vs CPA $${S[sc].cpa}</span></div>`;}).join('');
+  const items=[['Gross Gaming Revenue',100],['Bonuses (&rarr; NGR)',-G.bonus],['Provider rev share',-G.revshare],['DR gaming tax',-G.gamingtax],['Payment processing',-G.psp]];
+  let html=items.map(([lbl,amt])=>`<div class="wf-row"><span style="color:${amt<0?'var(--text-muted)':'var(--text-primary)'}">${lbl}</span><span style="color:${amt<0?'var(--accent-red)':'var(--text-primary)'}">${amt<0?'-$'+Math.abs(amt):'$'+amt}</span></div>`).join('');
+  html+=`<div class="wf-row wf-total"><span>Contribution margin</span><span style="color:var(--accent-green)">$${Math.round(contribMargin()*100)}</span></div>`;
+  document.getElementById('wfBox').innerHTML=html;
+  document.getElementById('cashBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];const ok=r.afterTaxYr>=0;
+    return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono" style="color:${ok?'var(--accent-green)':'var(--accent-red)'}">${fmtUSDk(r.afterTaxYr)} ${ok?'cash positive':'subsidy needed'}</span></div>`;}).join('');
+}
+let chart;
+const METRIC_TITLES={ggr:'Gross Gaming Revenue',contribution:'Contribution (after GGR deductions)',aftertax:'After-tax Cash',active:'Active Players',acq:'Acquisition Spend',crm:'CRM Spend',cpa:'Paid CPA (declining w/ brand)',cumggr:'Cumulative GGR'};
+function renderChart(R){
+  const labels=Array.from({length:TOT},(_,i)=>'M'+(i+1));
+  let cum={con:0,base:0,agg:0};
+  const pick=(r,sc)=>r.rows.map(x=>{if(chartMetric==='ggr')return x.ggr;if(chartMetric==='contribution')return x.contribution;if(chartMetric==='aftertax')return x.afterTax;if(chartMetric==='active')return x.active;if(chartMetric==='acq')return x.acq;if(chartMetric==='crm')return x.crmCost;if(chartMetric==='cpa')return x.cpaT;cum[sc]+=x.ggr;return cum[sc];});
+  const ds=['con','base','agg'].map(sc=>({label:SCEN_META[sc].label,data:pick(R[sc],sc),borderColor:SCEN_META[sc].color,backgroundColor:SCEN_META[sc].color+'22',borderWidth:2.5,tension:.3,pointRadius:2.5,pointHoverRadius:5,fill:false}));
+  const isCur=chartMetric!=='active';
+  const txtMuted=getCSS('--text-muted'),grid=getCSS('--border-soft');
+  document.getElementById('chartTitle').textContent=METRIC_TITLES[chartMetric]+' \u00B7 Months 1\u201312';
+  const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:getCSS('--text-primary'),font:{family:'IBM Plex Sans',size:12},usePointStyle:true,pointStyle:'circle',padding:18}},
+      tooltip:{backgroundColor:getCSS('--bg-secondary'),borderColor:getCSS('--border'),borderWidth:1,titleColor:getCSS('--text-primary'),bodyColor:getCSS('--text-muted'),padding:12,cornerRadius:8,callbacks:{label:c=>' '+c.dataset.label+': '+(isCur?fmtUSD(c.parsed.y):fmtNum(c.parsed.y))}}},
+    scales:{x:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11}}},y:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11},callback:v=>isCur?fmtUSDk(v):fmtNum(v)}}}};
+  const handoff={id:'handoff',afterDraw(c){const xMid=(c.scales.x.getPixelForValue(5)+c.scales.x.getPixelForValue(6))/2;const ctx=c.ctx;ctx.save();ctx.strokeStyle=getCSS('--accent-blue');ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(xMid,c.chartArea.top);ctx.lineTo(xMid,c.chartArea.bottom);ctx.stroke();ctx.restore();}};
+  if(chart)chart.destroy();
+  chart=new Chart(document.getElementById('mainChart'),{type:'line',data:{labels,datasets:ds},options:opts,plugins:[handoff]});
+}
+function recompute(){
+  const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline'];
+  ids.forEach(k=>{const v=parseFloat(document.getElementById('g_'+k).value);G[k]=isNaN(v)?0:v;});
+  if(G.ceiling<1)G.ceiling=1;if(G.loyalmult<1)G.loyalmult=1;
+  document.getElementById('contribReadout').textContent='contribution: '+Math.round(contribMargin()*100)+'%';
+  document.getElementById('loyReadout').textContent='loyalty \u00D7'+loyaltyFactor().toFixed(2);
+  document.getElementById('upliftReadout').textContent='+'+(crmUplift()*100).toFixed(0)+' pts retention';
+  document.getElementById('brandReadout').textContent='CPA \u2212'+G.cpadecline+'%/mo \u00b7 organic '+G.orgrate+'%';
+  const R={con:project(S.con),base:project(S.base),agg:project(S.agg)};
+  renderExec(R);renderKPIs(R);renderMonthTable(R);renderInsights(R);renderChart(R);
+}
+document.getElementById('chartToggle').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#chartToggle button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');chartMetric=e.target.dataset.metric;recompute();});
+document.getElementById('scenSelect').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#scenSelect button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');activeScen=e.target.dataset.scen;recompute();});
+['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline'].forEach(k=>document.getElementById('g_'+k).addEventListener('input',recompute));
+document.getElementById('resetBtn').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEFAULTS));G={...GLOBAL_DEFAULTS};Object.keys(GLOBAL_DEFAULTS).forEach(k=>document.getElementById('g_'+k).value=GLOBAL_DEFAULTS[k]);renderAssumptions();recompute();});
+document.getElementById('themeBtn').addEventListener('click',()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';SCEN_META.con.color=getCSS('--con');SCEN_META.base.color=getCSS('--base');SCEN_META.agg.color=getCSS('--agg');recompute();});
+renderAssumptions();recompute();
+</script>
+</body>
+</html>
