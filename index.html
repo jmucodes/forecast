@@ -248,7 +248,9 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
     <div class="global-group">
       <div class="gg-head">Fixed costs, tax &amp; loyalty <span class="gg-readout" id="loyReadout">loyalty &times;1.25</span></div>
       <div class="global-row">
-        <div class="global-item flag"><label>Fixed opex / month (USD) &#9888;</label><input type="number" id="g_fixedopex" value="15000" step="1000" min="0"><div class="hint">Personnel, tech, G&amp;A (ex-marketing/CRM). Placeholder.</div></div>
+        <div class="global-item flag"><label>Fixed opex / month (USD) &#9888;</label><input type="number" id="g_fixedopex" value="15000" step="1000" min="0"><div class="hint">Base personnel, tech, G&amp;A (ex-marketing/CRM). Placeholder.</div></div>
+        <div class="global-item crm"><label>Scaling opex / active player / mo (USD)</label><input type="number" id="g_opexperactive" value="3" step="1" min="0"><div class="hint">Extra running cost that grows with the base &mdash; hiring, support, infra to keep up with demand.</div></div>
+        <div class="global-item crm"><label>Reinvestment taper (%)</label><input type="number" id="g_reinvtaper" value="70" step="5" min="0" max="100"><div class="hint">How much the reinvestment rate fades as the market fills. Reins in runaway growth without changing small scenarios.</div></div>
         <div class="global-item"><label>Corporate tax (% of profit)</label><input type="number" id="g_corptax" value="29" step="1" min="0" max="100"><div class="hint">On positive pre-tax profit only.</div></div>
         <div class="global-item"><label>Loyal cohort (% of base)</label><input type="number" id="g_loyalpct" value="25" step="5" min="0" max="100"><div class="hint">Share of players who become high-value.</div></div>
         <div class="global-item"><label>Loyal MRPU multiplier (&times;)</label><input type="number" id="g_loyalmult" value="2" step="0.25" min="1"><div class="hint">Lifts blended MRPU.</div></div>
@@ -305,7 +307,7 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
     </div>
   </section>
   <footer>
-    Prepared for internal Appuesta discussion. <strong>Model:</strong> effective retention = scenario retention + CRM uplift, where uplift = max-uplift &times; (1 &minus; e^(&minus;CRM-$-per-active &divide; 6)), capped at 92%. Active base decays at effective retention; new FTDs = paid (acquisition &divide; declining CPA &times; saturation) + organic (organic-rate &times; active &times; saturation, free); GGR = active &times; effective MRPU (base &times; loyalty). Paid CPA declines each month toward a floor of 40% of the starting CPA (brand/content compounding); organic FTDs from word-of-mouth/referral scale with the base. Contribution = GGR &times; (1 &minus; bonus &minus; rev-share &minus; gaming tax &minus; PSP). CRM cost = CRM-$-per-active &times; active, charged every month. Acquisition capital ($200k) is spread evenly over all 12 months (~$16.7k/mo); from month 7, reinvested revenue = reinvest% Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).times; (contribution Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; opex Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; CRM) stacks on top. The capital portion is external funding (not a cash cost); only reinvested revenue is a cash outflow. Billboards are modeled as a brand instrument: a ramping effect (building to full by month 6) that adds modest direct FTDs and lifts the organic word-of-mouth rate. After-tax applies corp rate to positive pre-tax profit. Gaming tax, ceiling, fixed opex and the CRM response curve are assumptions &mdash; stress them.
+    Prepared for internal Appuesta discussion. <strong>Model:</strong> effective retention = scenario retention + CRM uplift, where uplift = max-uplift &times; (1 &minus; e^(&minus;CRM-$-per-active &divide; 6)), capped at 92%. Active base decays at effective retention; new FTDs = paid (acquisition &divide; declining CPA &times; saturation) + organic (organic-rate &times; active &times; saturation, free); GGR = active &times; effective MRPU (base &times; loyalty). Paid CPA declines each month toward a floor of 40% of the starting CPA (brand/content compounding); organic FTDs from word-of-mouth/referral scale with the base. Contribution = GGR &times; (1 &minus; bonus &minus; rev-share &minus; gaming tax &minus; PSP). CRM cost = CRM-$-per-active &times; active, charged every month. Acquisition capital ($200k) is spread evenly over all 12 months (~$16.7k/mo); from month 7, reinvested revenue = reinvest% Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).times; (contribution Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; opex Cash for acquisition (mo 7&ndash;12) = reinvest% &times; (contribution &minus; fixed opex &minus; CRM). After-tax applies corp rate to positive pre-tax profit (mo 1&ndash;6 acquisition is paid from capital, not from cash).minus; CRM) stacks on top. The capital portion is external funding (not a cash cost); only reinvested revenue is a cash outflow. Billboards are modeled as a brand instrument: a ramping effect (building to full by month 6) that adds modest direct FTDs and lifts the organic word-of-mouth rate. After-tax applies corp rate to positive pre-tax profit. As the active base grows, two frictions restrain runaway growth: <strong>fixed opex scales</strong> by a per-active amount (hiring, support, infra), and the <strong>reinvestment rate tapers</strong> as the market fills (operational capacity, banking profit) &mdash; both self-target fast-growing scenarios and barely move small ones. Gaming tax, ceiling, fixed opex and the CRM response curve are assumptions &mdash; stress them.
   </footer>
 </div>
 <script>
@@ -314,7 +316,7 @@ const DEFAULTS={
   base:{cpa:55,ret:52,mrpu:50,ramp:3,reinvest:85,floor:0},
   agg:{cpa:48,ret:58,mrpu:60,ramp:2,reinvest:85,floor:0},
 };
-const GLOBAL_DEFAULTS={capital:200000,billboard:100000,billeff:60,ceiling:30000,crmspend:5,crmmax:18,bonus:30,revshare:17,gamingtax:10,psp:3,fixedopex:15000,corptax:29,loyalpct:25,loyalmult:2,orgrate:3,cpadecline:2};
+const GLOBAL_DEFAULTS={capital:200000,billboard:100000,billeff:60,ceiling:30000,crmspend:5,crmmax:18,bonus:30,revshare:17,gamingtax:10,psp:3,fixedopex:15000,corptax:29,loyalpct:25,loyalmult:2,orgrate:3,cpadecline:2,reinvtaper:70,opexperactive:3};
 let S=JSON.parse(JSON.stringify(DEFAULTS));
 let G={...GLOBAL_DEFAULTS};
 let chartMetric='ggr',activeScen='base';
@@ -334,17 +336,21 @@ function crmUplift(){return (G.crmmax/100)*(1-Math.exp(-G.crmspend/CRM_SCALE));}
 function project(p){
   const cpa0=p.cpa,reinvest=p.reinvest/100,floor=p.floor;
   const effRet=Math.min(0.92,p.ret/100+crmUplift());
-  const effMrpu=p.mrpu*loyaltyFactor(),cm=contribMargin(),ceil=Math.max(1,G.ceiling),fixed=G.fixedopex,tax=G.corptax/100;
+  const effMrpu=p.mrpu*loyaltyFactor(),cm=contribMargin(),ceil=Math.max(1,G.ceiling),fixed0=G.fixedopex,tax=G.corptax/100;
   const cpaFloor=cpa0*CPA_FLOOR_PCT,decline=G.cpadecline/100,orgRate=G.orgrate/100;
   const capMonthly=G.capital/TOT,billEff=G.billeff/100;          // $200k capital spread across all 12 months
+  const reinvTaper=(G.reinvtaper||0)/100,opexPerActive=G.opexperactive||0; // growth friction: reinvest fades as market fills; opex scales with base
   // billboard: brand instrument, ramps to full impact by month 6 then holds
   const bw=[];for(let m=0;m<TOT;m++)bw.push(Math.min(1,(m+1)/6));
   const bwSum=bw.reduce((a,b)=>a+b,0);
   let active=0,cumGGR=0,freeForAcqPrev=0,paidTot=0,orgTot=0;const rows=[];
   for(let m=0;m<TOT;m++){
     const cpaT=Math.max(cpaFloor,cpa0*Math.pow(1-decline,m)); // brand/content: paid CPA falls over time
-    // funding: capital baseline every month; from month 7, reinvested revenue STACKS on top
-    const reinvSpent=(m>=CAP)?reinvest*Math.max(0,freeForAcqPrev):0;
+    // funding: capital baseline every month; from month 7, reinvested revenue STACKS on top.
+    // reinvestment % tapers as the market fills (operational capacity, banking profit) -> tames runaway growth
+    const fillFrac=Math.min(1,active/ceil);
+    const reinvEff=reinvest*(1-reinvTaper*fillFrac);
+    const reinvSpent=(m>=CAP)?reinvEff*Math.max(0,freeForAcqPrev):0;
     const acq=Math.max(floor,capMonthly+reinvSpent);
     // billboard = ramping brand effect: modest direct FTDs (weak early) + organic flywheel boost (grows)
     const billMonthVal=G.billboard*(bw[m]/bwSum);
@@ -357,6 +363,7 @@ function project(p){
     const ggr=active*effMrpu;
     const contribution=ggr*cm;
     const crmCost=G.crmspend*active;
+    const fixed=fixed0+opexPerActive*active;                  // running costs grow with the base (hiring, support, infra)
     const freeForAcq=contribution-fixed-crmCost;
     // capital portion is external funding (not a cash cost); only reinvested revenue is a cash outflow
     const preTax=contribution-fixed-crmCost-reinvSpent;
@@ -503,7 +510,7 @@ function renderChart(R){
   chart=new Chart(document.getElementById('mainChart'),{type:'line',data:{labels,datasets:ds},options:opts,plugins:[handoff]});
 }
 function recompute(){
-  const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline'];
+  const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive'];
   ids.forEach(k=>{const v=parseFloat(document.getElementById('g_'+k).value);G[k]=isNaN(v)?0:v;});
   if(G.ceiling<1)G.ceiling=1;if(G.loyalmult<1)G.loyalmult=1;
   document.getElementById('contribReadout').textContent='contribution: '+Math.round(contribMargin()*100)+'%';
@@ -515,7 +522,7 @@ function recompute(){
 }
 document.getElementById('chartToggle').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#chartToggle button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');chartMetric=e.target.dataset.metric;recompute();});
 document.getElementById('scenSelect').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#scenSelect button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');activeScen=e.target.dataset.scen;recompute();});
-['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline'].forEach(k=>document.getElementById('g_'+k).addEventListener('input',recompute));
+['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive'].forEach(k=>document.getElementById('g_'+k).addEventListener('input',recompute));
 document.getElementById('resetBtn').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEFAULTS));G={...GLOBAL_DEFAULTS};Object.keys(GLOBAL_DEFAULTS).forEach(k=>document.getElementById('g_'+k).value=GLOBAL_DEFAULTS[k]);renderAssumptions();recompute();});
 document.getElementById('themeBtn').addEventListener('click',()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';SCEN_META.con.color=getCSS('--con');SCEN_META.base.color=getCSS('--base');SCEN_META.agg.color=getCSS('--agg');recompute();});
 renderAssumptions();recompute();
