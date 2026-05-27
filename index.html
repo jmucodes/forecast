@@ -194,7 +194,7 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
           <button data-metric="active">Active players</button>
           <button data-metric="acq">Acquisition $</button>
           <button data-metric="crm">CRM $</button>
-          <button data-metric="cpa">Paid CPA</button>
+          <button data-metric="cpa">Blended CPA</button>
           <button data-metric="cumggr">Cumulative GGR</button>
         </div>
       </div>
@@ -389,7 +389,7 @@ function project(p){
     const preTax=contribution-fixed-crmCost-reinvSpent;
     const afterTax=preTax-Math.max(0,preTax)*tax;
     cumGGR+=ggr;freeForAcqPrev=freeForAcq;paidTot+=paidFtd;orgTot+=orgFtd;
-    rows.push({m:m+1,acq,crmCost,ftd:paidFtd+orgFtd,orgFtd,active,ggr,contribution,preTax,afterTax,cpaT,phase:m<CAP?'cap':'self'});
+    rows.push({m:m+1,acq,crmCost,ftd:paidFtd+orgFtd,orgFtd,active,ggr,contribution,preTax,afterTax,cpaT,cpaPaid,cpaBonus:wbCPA,phase:m<CAP?'cap':'self'});
   }
   const cpaTrue=cpa0+wbCPA;
   const ltvGross=effMrpu/(1-effRet);     // holistic gaming-revenue value per acquired player (before costs)
@@ -519,22 +519,34 @@ function renderInsights(R){
     return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono" style="color:${ok?'var(--accent-green)':'var(--accent-red)'}">${fmtUSDk(r.afterTaxYr)} ${ok?'cash positive':'subsidy needed'}</span></div>`;}).join('');
 }
 let chart;
-const METRIC_TITLES={ggr:'Gross Gaming Revenue',contribution:'Contribution (after GGR deductions)',aftertax:'After-tax Cash',active:'Active Players',acq:'Acquisition Spend',crm:'CRM Spend',cpa:'Paid CPA (declining w/ brand)',cumggr:'Cumulative GGR'};
+const METRIC_TITLES={ggr:'Gross Gaming Revenue',contribution:'Contribution (after GGR deductions)',aftertax:'After-tax Cash',active:'Active Players',acq:'Acquisition Spend',crm:'CRM Spend',cpa:'Blended CPA: paid media + welcome bonus',cumggr:'Cumulative GGR'};
 function renderChart(R){
   const labels=Array.from({length:TOT},(_,i)=>'M'+(i+1));
-  let cum={con:0,base:0,agg:0};
-  const pick=(r,sc)=>r.rows.map(x=>{if(chartMetric==='ggr')return x.ggr;if(chartMetric==='contribution')return x.contribution;if(chartMetric==='aftertax')return x.afterTax;if(chartMetric==='active')return x.active;if(chartMetric==='acq')return x.acq;if(chartMetric==='crm')return x.crmCost;if(chartMetric==='cpa')return x.cpaT;cum[sc]+=x.ggr;return cum[sc];});
-  const ds=['con','base','agg'].map(sc=>({label:SCEN_META[sc].label,data:pick(R[sc],sc),borderColor:SCEN_META[sc].color,backgroundColor:SCEN_META[sc].color+'22',borderWidth:2.5,tension:.3,pointRadius:2.5,pointHoverRadius:5,fill:false}));
-  const isCur=chartMetric!=='active';
   const txtMuted=getCSS('--text-muted'),grid=getCSS('--border-soft');
-  document.getElementById('chartTitle').textContent=METRIC_TITLES[chartMetric]+' \u00B7 Months 1\u201312';
+  let datasets,isCur=true,stacked=false,titleSuffix='';
+  if(chartMetric==='cpa'){
+    // blended CPA for the SELECTED scenario, split into paid media + welcome bonus (stacked = true CPA)
+    const r=R[activeScen],col=SCEN_META[activeScen].color;
+    datasets=[
+      {label:'Paid media CPA',data:r.rows.map(x=>x.cpaPaid),borderColor:col,backgroundColor:col+'55',borderWidth:2,tension:.3,pointRadius:2,pointHoverRadius:5,fill:true},
+      {label:'Welcome bonus CPA',data:r.rows.map(x=>x.cpaBonus),borderColor:getCSS('--accent-purple'),backgroundColor:'rgba(167,121,255,.35)',borderWidth:2,tension:.3,pointRadius:2,pointHoverRadius:5,fill:true},
+    ];
+    stacked=true;
+    titleSuffix=' \u2014 '+SCEN_META[activeScen].label+' (stacked = true CPA)';
+  } else {
+    let cum={con:0,base:0,agg:0};
+    const pick=(r,sc)=>r.rows.map(x=>{if(chartMetric==='ggr')return x.ggr;if(chartMetric==='contribution')return x.contribution;if(chartMetric==='aftertax')return x.afterTax;if(chartMetric==='active')return x.active;if(chartMetric==='acq')return x.acq;if(chartMetric==='crm')return x.crmCost;cum[sc]+=x.ggr;return cum[sc];});
+    datasets=['con','base','agg'].map(sc=>({label:SCEN_META[sc].label,data:pick(R[sc],sc),borderColor:SCEN_META[sc].color,backgroundColor:SCEN_META[sc].color+'22',borderWidth:2.5,tension:.3,pointRadius:2.5,pointHoverRadius:5,fill:false}));
+    isCur=chartMetric!=='active';
+  }
+  document.getElementById('chartTitle').textContent=METRIC_TITLES[chartMetric]+titleSuffix+' \u00B7 Months 1\u201312';
   const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{labels:{color:getCSS('--text-primary'),font:{family:'IBM Plex Sans',size:12},usePointStyle:true,pointStyle:'circle',padding:18}},
-      tooltip:{backgroundColor:getCSS('--bg-secondary'),borderColor:getCSS('--border'),borderWidth:1,titleColor:getCSS('--text-primary'),bodyColor:getCSS('--text-muted'),padding:12,cornerRadius:8,callbacks:{label:c=>' '+c.dataset.label+': '+(isCur?fmtUSD(c.parsed.y):fmtNum(c.parsed.y))}}},
-    scales:{x:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11}}},y:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11},callback:v=>isCur?fmtUSDk(v):fmtNum(v)}}}};
+      tooltip:{backgroundColor:getCSS('--bg-secondary'),borderColor:getCSS('--border'),borderWidth:1,titleColor:getCSS('--text-primary'),bodyColor:getCSS('--text-muted'),padding:12,cornerRadius:8,callbacks:{label:c=>' '+c.dataset.label+': '+(isCur?fmtUSD(c.parsed.y):fmtNum(c.parsed.y)),footer:stacked?(items=>'  True CPA: '+fmtUSD(items.reduce((a,i)=>a+i.parsed.y,0))):undefined}}},
+    scales:{x:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11}},stacked},y:{grid:{color:grid},ticks:{color:txtMuted,font:{family:'IBM Plex Mono',size:11},callback:v=>isCur?fmtUSDk(v):fmtNum(v)},stacked,beginAtZero:stacked}}};
   const handoff={id:'handoff',afterDraw(c){const xMid=(c.scales.x.getPixelForValue(5)+c.scales.x.getPixelForValue(6))/2;const ctx=c.ctx;ctx.save();ctx.strokeStyle=getCSS('--accent-blue');ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(xMid,c.chartArea.top);ctx.lineTo(xMid,c.chartArea.bottom);ctx.stroke();ctx.restore();}};
   if(chart)chart.destroy();
-  chart=new Chart(document.getElementById('mainChart'),{type:'line',data:{labels,datasets:ds},options:opts,plugins:[handoff]});
+  chart=new Chart(document.getElementById('mainChart'),{type:'line',data:{labels,datasets},options:opts,plugins:[handoff]});
 }
 function recompute(){
   const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive','wbBets','wbStakeDop','wbHold','wbRedeem','fxDop'];
