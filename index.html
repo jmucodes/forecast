@@ -237,6 +237,16 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
       </div>
     </div>
     <div class="global-group">
+      <div class="gg-head">Welcome bonus &mdash; the hidden part of CPA <span class="gg-readout purple" id="wbReadout">+$0 / player</span></div>
+      <div class="global-row">
+        <div class="global-item crm"><label>Free bets per signup</label><input type="number" id="g_wbBets" value="4" step="1" min="0"><div class="hint">Stake-not-returned (you pay winnings only).</div></div>
+        <div class="global-item crm"><label>Stake per free bet (DOP)</label><input type="number" id="g_wbStakeDop" value="1000" step="100" min="0"><div class="hint">4 &times; 1,000 = 4,000 DOP max offer.</div></div>
+        <div class="global-item crm"><label>Book hold / margin (%)</label><input type="number" id="g_wbHold" value="7" step="1" min="0" max="30"><div class="hint">Your edge on the line. Higher hold = lower bonus cost.</div></div>
+        <div class="global-item crm flag"><label>Redemption rate (%) &#9888;</label><input type="number" id="g_wbRedeem" value="60" step="5" min="0" max="100"><div class="hint">Share of free bets actually used. Biggest driver &mdash; confirm from Chile/Ecuador data.</div></div>
+        <div class="global-item crm"><label>Exchange rate (DOP per $1)</label><input type="number" id="g_fxDop" value="60" step="1" min="1"><div class="hint">Converts bonus cost to USD.</div></div>
+      </div>
+    </div>
+    <div class="global-group">
       <div class="gg-head">Margin &mdash; deductions from GGR <span class="gg-readout" id="contribReadout">contribution: 40%</span></div>
       <div class="global-row">
         <div class="global-item"><label>Bonus load &mdash; GGR&rarr;NGR (%)</label><input type="number" id="g_bonus" value="30" step="1" min="0" max="100"><div class="hint">Biggest lever. ~30% &rarr; 70% NGR.</div></div>
@@ -290,7 +300,7 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
       </div>
       <div class="insight-card">
         <h4><span class="ic green">&#9678;</span> Player lifetime value vs. cost to acquire</h4>
-        <p style="margin-bottom:10px">A player's lifetime value = their monthly revenue &times; how long they stay. We use the standard formula <strong>LTV = monthly revenue &divide; (1 &minus; retention)</strong>, which is an <em>average across all acquired players</em> (most try it briefly; a loyal core stays much longer). We show two views: <strong>gross gaming revenue</strong> (the holistic value), and <strong>contribution</strong> (what's left after bonuses, the provider fee, gaming tax &amp; processing). Above 1.0&times; CPA = profitable:</p>
+        <p style="margin-bottom:10px">A player's lifetime value = their monthly revenue &times; how long they stay. We use the standard formula <strong>LTV = monthly revenue &divide; (1 &minus; retention)</strong>, which is an <em>average across all acquired players</em> (most try it briefly; a loyal core stays much longer). We show two views: <strong>gross gaming revenue</strong> (the holistic value), and <strong>contribution</strong> (what's left after bonuses, the provider fee, gaming tax &amp; processing). CPA here is the <strong>true cost</strong> &mdash; paid media plus the expected welcome-bonus payout. Above 1.0&times; CPA = profitable:</p>
         <div id="payBox"></div>
       </div>
       <div class="insight-card">
@@ -312,18 +322,18 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
 </div>
 <script>
 const DEFAULTS={
-  con:{cpa:90,ret:42,mrpu:45,ramp:3,reinvest:85,floor:0},
-  base:{cpa:55,ret:52,mrpu:50,ramp:3,reinvest:85,floor:0},
-  agg:{cpa:48,ret:58,mrpu:60,ramp:2,reinvest:85,floor:0},
+  con:{cpa:63,ret:42,mrpu:45,ramp:3,reinvest:85,floor:0},
+  base:{cpa:28,ret:52,mrpu:50,ramp:3,reinvest:85,floor:0},
+  agg:{cpa:21,ret:58,mrpu:60,ramp:2,reinvest:85,floor:0},
 };
-const GLOBAL_DEFAULTS={capital:200000,billboard:100000,billeff:60,ceiling:30000,crmspend:5,crmmax:18,bonus:30,revshare:17,gamingtax:10,psp:3,fixedopex:15000,corptax:29,loyalpct:25,loyalmult:2,orgrate:3,cpadecline:2,reinvtaper:70,opexperactive:3};
+const GLOBAL_DEFAULTS={capital:200000,billboard:100000,billeff:60,ceiling:30000,crmspend:5,crmmax:18,bonus:30,revshare:17,gamingtax:10,psp:3,fixedopex:15000,corptax:29,loyalpct:25,loyalmult:2,orgrate:3,cpadecline:2,reinvtaper:70,opexperactive:3,wbBets:4,wbStakeDop:1000,wbHold:7,wbRedeem:60,fxDop:60};
 let S=JSON.parse(JSON.stringify(DEFAULTS));
 let G={...GLOBAL_DEFAULTS};
 let chartMetric='ggr',activeScen='base';
 function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
 const SCEN_META={con:{label:'Conservative',color:getCSS('--con')},base:{label:'Base',color:getCSS('--base')},agg:{label:'Aggressive',color:getCSS('--agg')}};
 const LEVERS=[
-  {key:'cpa',name:'Blended CPA',hint:'Cost per first-time depositor (USD)'},
+  {key:'cpa',name:'Paid-media CPA',hint:'Media/acquisition cost per signup, EXCLUDING the welcome bonus (added separately below)'},
   {key:'ret',name:'Base monthly retention',hint:'% retained next month, BEFORE CRM uplift'},
   {key:'mrpu',name:'MRPU &mdash; monthly GGR per active player',hint:'Base monthly GGR per active player (USD), before loyalty'},
   {key:'reinvest',name:'Reinvest % of free cash (mo 7&ndash;12)',hint:'Share of (contribution &minus; opex &minus; CRM) put into acquisition'},
@@ -333,8 +343,17 @@ const CAP=6,TOT=12,CRM_SCALE=6,CPA_FLOOR_PCT=0.40;
 function loyaltyFactor(){return 1+(G.loyalpct/100)*(G.loyalmult-1);}
 function contribMargin(){return Math.max(0,1-(G.bonus+G.revshare+G.gamingtax+G.psp)/100);}
 function crmUplift(){return (G.crmmax/100)*(1-Math.exp(-G.crmspend/CRM_SCALE));}
+function welcomeBonusCPA(){
+  // stake-not-returned free bets: expected cost per redeemed bet = stake * avg over odds[2..8] of (1/d)*(1-hold)*(d-1)
+  const hold=(G.wbHold||0)/100, stake=G.wbStakeDop||0, fx=G.fxDop||60;
+  const oddsSet=[2,2.5,3,4,5,6,8];
+  let per=0;for(const d of oddsSet){per+=(1/d)*(1-hold)*stake*(d-1);}per/=oddsSet.length;
+  const dop=(G.wbBets||0)*per*((G.wbRedeem||0)/100);
+  return dop/fx;   // USD added to CPA per acquired player
+}
 function project(p){
   const cpa0=p.cpa,reinvest=p.reinvest/100,floor=p.floor;
+  const wbCPA=welcomeBonusCPA();        // welcome free-bet expected cost per acquired player (USD)
   const effRet=Math.min(0.92,p.ret/100+crmUplift());
   const effMrpu=p.mrpu*loyaltyFactor(),cm=contribMargin(),ceil=Math.max(1,G.ceiling),fixed0=G.fixedopex,tax=G.corptax/100;
   const cpaFloor=cpa0*CPA_FLOOR_PCT,decline=G.cpadecline/100,orgRate=G.orgrate/100;
@@ -345,7 +364,8 @@ function project(p){
   const bwSum=bw.reduce((a,b)=>a+b,0);
   let active=0,cumGGR=0,freeForAcqPrev=0,paidTot=0,orgTot=0;const rows=[];
   for(let m=0;m<TOT;m++){
-    const cpaT=Math.max(cpaFloor,cpa0*Math.pow(1-decline,m)); // brand/content: paid CPA falls over time
+    const cpaPaid=Math.max(cpaFloor,cpa0*Math.pow(1-decline,m)); // brand/content: paid media CPA falls over time
+    const cpaT=cpaPaid+wbCPA;                                     // true CPA = paid media + welcome-bonus expected cost
     // funding: capital baseline every month; from month 7, reinvested revenue STACKS on top.
     // reinvestment % tapers as the market fills (operational capacity, banking profit) -> tames runaway growth
     const fillFrac=Math.min(1,active/ceil);
@@ -371,13 +391,14 @@ function project(p){
     cumGGR+=ggr;freeForAcqPrev=freeForAcq;paidTot+=paidFtd;orgTot+=orgFtd;
     rows.push({m:m+1,acq,crmCost,ftd:paidFtd+orgFtd,orgFtd,active,ggr,contribution,preTax,afterTax,cpaT,phase:m<CAP?'cap':'self'});
   }
+  const cpaTrue=cpa0+wbCPA;
   const ltvGross=effMrpu/(1-effRet);     // holistic gaming-revenue value per acquired player (before costs)
   const ltvContrib=ltvGross*cm;          // same player after bonuses, provider fee, gaming tax, processing
   return{rows,effRet,effMrpu,cm,peak:Math.max(...rows.map(r=>r.ggr)),
     ggrM12:rows[TOT-1].ggr,cumGGR,activeM12:rows[TOT-1].active,satM12:rows[TOT-1].active/ceil,
-    crmM12:rows[TOT-1].crmCost,cpaM12:rows[TOT-1].cpaT,
+    crmM12:rows[TOT-1].crmCost,cpaM12:rows[TOT-1].cpaT,wbCPA,cpaTrue,
     orgShare:(paidTot+orgTot)>0?orgTot/(paidTot+orgTot):0,
-    ltvGross,paybackGross:ltvGross/cpa0,ltvContrib,paybackContrib:ltvContrib/cpa0,avgLife:1/(1-effRet),
+    ltvGross,paybackGross:ltvGross/cpaTrue,ltvContrib,paybackContrib:ltvContrib/cpaTrue,avgLife:1/(1-effRet),
     afterTaxSelf:rows.filter(r=>r.phase==='self').reduce((a,r)=>a+r.afterTax,0),
     afterTaxYr:rows.reduce((a,r)=>a+r.afterTax,0)};
 }
@@ -410,7 +431,7 @@ function renderExec(R){
   const params=[
     ['Money we put in (the year)',fmtUSDk(G.capital)+' ($'+capMo+'k/mo)'],
     ['Free billboard ads (gift)',fmtUSDk(G.billboard)],
-    ['Cost to sign up a player','$'+S.base.cpa+' (base case)'],
+    ['Cost to sign up a player','$'+S.base.cpa+' + $'+welcomeBonusCPA().toFixed(0)+' bonus = $'+(S.base.cpa+welcomeBonusCPA()).toFixed(0)+' (base)'],
     ['Players we keep each month',S.base.ret+'% \u2192 '+(R.base.effRet*100).toFixed(0)+'% with CRM'],
     ['Revenue per player / month','$'+S.base.mrpu+' (base, before loyalty)'],
     ['Spent on bonuses to players',G.bonus+'% of revenue'],
@@ -486,7 +507,7 @@ function renderInsights(R){
   document.getElementById('payBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];
     const gOk=r.paybackGross>=1,cOk=r.paybackContrib>=1;
     return `<div class="thresh-row" style="flex-direction:column;align-items:stretch;gap:3px">
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono" style="color:var(--text-faint);font-size:11px">CPA $${S[sc].cpa} \u00b7 avg life ${r.avgLife.toFixed(1)}mo</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono" style="color:var(--text-faint);font-size:11px">CPA $${S[sc].cpa}+$${r.wbCPA.toFixed(0)} bonus = $${r.cpaTrue.toFixed(0)} \u00b7 ${r.avgLife.toFixed(1)}mo</span></div>
       <div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:11.5px;color:var(--text-muted)">gross GGR LTV $${Math.round(r.ltvGross)}</span><strong class="mono" style="color:${gOk?'var(--accent-green)':'var(--accent-red)'}">${r.paybackGross.toFixed(2)}&times;</strong></div>
       <div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:11.5px;color:var(--text-muted)">contribution LTV $${Math.round(r.ltvContrib)}</span><strong class="mono" style="color:${cOk?'var(--accent-green)':'var(--accent-red)'}">${r.paybackContrib.toFixed(2)}&times;</strong></div>
     </div>`;}).join('');
@@ -516,19 +537,20 @@ function renderChart(R){
   chart=new Chart(document.getElementById('mainChart'),{type:'line',data:{labels,datasets:ds},options:opts,plugins:[handoff]});
 }
 function recompute(){
-  const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive'];
+  const ids=['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive','wbBets','wbStakeDop','wbHold','wbRedeem','fxDop'];
   ids.forEach(k=>{const v=parseFloat(document.getElementById('g_'+k).value);G[k]=isNaN(v)?0:v;});
   if(G.ceiling<1)G.ceiling=1;if(G.loyalmult<1)G.loyalmult=1;
   document.getElementById('contribReadout').textContent='contribution: '+Math.round(contribMargin()*100)+'%';
   document.getElementById('loyReadout').textContent='loyalty \u00D7'+loyaltyFactor().toFixed(2);
   document.getElementById('upliftReadout').textContent='+'+(crmUplift()*100).toFixed(0)+' pts retention';
   document.getElementById('brandReadout').textContent='CPA \u2212'+G.cpadecline+'%/mo \u00b7 organic '+G.orgrate+'%';
+  document.getElementById('wbReadout').textContent='+$'+welcomeBonusCPA().toFixed(0)+' / player';
   const R={con:project(S.con),base:project(S.base),agg:project(S.agg)};
   renderExec(R);renderKPIs(R);renderMonthTable(R);renderInsights(R);renderChart(R);
 }
 document.getElementById('chartToggle').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#chartToggle button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');chartMetric=e.target.dataset.metric;recompute();});
 document.getElementById('scenSelect').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#scenSelect button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');activeScen=e.target.dataset.scen;recompute();});
-['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive'].forEach(k=>document.getElementById('g_'+k).addEventListener('input',recompute));
+['capital','billboard','billeff','ceiling','crmspend','crmmax','bonus','revshare','gamingtax','psp','fixedopex','corptax','loyalpct','loyalmult','orgrate','cpadecline','reinvtaper','opexperactive','wbBets','wbStakeDop','wbHold','wbRedeem','fxDop'].forEach(k=>document.getElementById('g_'+k).addEventListener('input',recompute));
 document.getElementById('resetBtn').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEFAULTS));G={...GLOBAL_DEFAULTS};Object.keys(GLOBAL_DEFAULTS).forEach(k=>document.getElementById('g_'+k).value=GLOBAL_DEFAULTS[k]);renderAssumptions();recompute();});
 document.getElementById('themeBtn').addEventListener('click',()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';SCEN_META.con.color=getCSS('--con');SCEN_META.base.color=getCSS('--base');SCEN_META.agg.color=getCSS('--agg');recompute();});
 renderAssumptions();recompute();
