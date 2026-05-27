@@ -289,8 +289,8 @@ footer{max-width:1360px;margin:40px auto 0;padding:18px 32px;border-top:1px soli
         <div style="margin-top:10px" id="crmBox"></div>
       </div>
       <div class="insight-card">
-        <h4><span class="ic green">&#9678;</span> Does the cash beat CPA? (CRM-boosted payback)</h4>
-        <p style="margin-bottom:10px">Contribution per player &asymp; eff. MRPU &divide; (1 &minus; CRM-boosted retention) &times; margin. Higher retention directly lifts this. Above 1.0&times; CPA = profitable per player:</p>
+        <h4><span class="ic green">&#9678;</span> Player lifetime value vs. cost to acquire</h4>
+        <p style="margin-bottom:10px">A player's lifetime value = their monthly revenue &times; how long they stay. We use the standard formula <strong>LTV = monthly revenue &divide; (1 &minus; retention)</strong>, which is an <em>average across all acquired players</em> (most try it briefly; a loyal core stays much longer). We show two views: <strong>gross gaming revenue</strong> (the holistic value), and <strong>contribution</strong> (what's left after bonuses, the provider fee, gaming tax &amp; processing). Above 1.0&times; CPA = profitable:</p>
         <div id="payBox"></div>
       </div>
       <div class="insight-card">
@@ -371,12 +371,13 @@ function project(p){
     cumGGR+=ggr;freeForAcqPrev=freeForAcq;paidTot+=paidFtd;orgTot+=orgFtd;
     rows.push({m:m+1,acq,crmCost,ftd:paidFtd+orgFtd,orgFtd,active,ggr,contribution,preTax,afterTax,cpaT,phase:m<CAP?'cap':'self'});
   }
-  const ltvContrib=effMrpu/(1-effRet)*cm;
+  const ltvGross=effMrpu/(1-effRet);     // holistic gaming-revenue value per acquired player (before costs)
+  const ltvContrib=ltvGross*cm;          // same player after bonuses, provider fee, gaming tax, processing
   return{rows,effRet,effMrpu,cm,peak:Math.max(...rows.map(r=>r.ggr)),
     ggrM12:rows[TOT-1].ggr,cumGGR,activeM12:rows[TOT-1].active,satM12:rows[TOT-1].active/ceil,
     crmM12:rows[TOT-1].crmCost,cpaM12:rows[TOT-1].cpaT,
     orgShare:(paidTot+orgTot)>0?orgTot/(paidTot+orgTot):0,
-    ltvContrib,paybackContrib:ltvContrib/cpa0,
+    ltvGross,paybackGross:ltvGross/cpa0,ltvContrib,paybackContrib:ltvContrib/cpa0,avgLife:1/(1-effRet),
     afterTaxSelf:rows.filter(r=>r.phase==='self').reduce((a,r)=>a+r.afterTax,0),
     afterTaxYr:rows.reduce((a,r)=>a+r.afterTax,0)};
 }
@@ -459,7 +460,7 @@ function renderKPIs(R){
         <div class="kpi-line"><span class="lbl">Total GGR (12-mo cumulative)</span><span class="val mono col-emph">${fmtUSDk(r.cumGGR)}</span></div>
         <div class="kpi-line"><span class="lbl">Retention (base &rarr; w/ CRM)</span><span class="val mono">${S[sc].ret}% &rarr; ${(r.effRet*100).toFixed(0)}%</span></div>
         <div class="kpi-line"><span class="lbl">After-tax cash (full year)</span><span class="val mono ${netCls}">${fmtUSDk(r.afterTaxYr)}</span></div>
-        <div class="kpi-line"><span class="lbl">Contribution payback / player</span><span class="val mono ${payCls}">${r.paybackContrib.toFixed(2)}&times; CPA</span></div>
+        <div class="kpi-line"><span class="lbl">LTV / CPA (gross &middot; contribution)</span><span class="val mono"><span style="color:${r.paybackGross>=1?'var(--accent-green)':'var(--accent-red)'}">${r.paybackGross.toFixed(1)}&times;</span> &middot; <span class="${payCls}">${r.paybackContrib.toFixed(2)}&times;</span></span></div>
         <div class="kpi-line"><span class="lbl">Active @ M12 (% ceiling)</span><span class="val mono">${fmtNum(r.activeM12)} <span style="color:var(--text-faint)">(${(r.satM12*100).toFixed(0)}%)</span></span></div>
       </div>`;
     grid.appendChild(card);
@@ -482,8 +483,13 @@ function renderMonthTable(R){
 function renderInsights(R){
   document.getElementById('crmBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];
     return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono">${S[sc].ret}% &rarr; <strong style="color:var(--accent-purple)">${(r.effRet*100).toFixed(0)}%</strong> &middot; CRM $${Math.round(r.crmM12/1000)}k/mo</span></div>`;}).join('');
-  document.getElementById('payBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];const ok=r.paybackContrib>=1;
-    return `<div class="thresh-row"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono"><strong style="color:${ok?'var(--accent-green)':'var(--accent-red)'}">${r.paybackContrib.toFixed(2)}&times;</strong> &middot; LTV $${Math.round(r.ltvContrib)} vs CPA $${S[sc].cpa}</span></div>`;}).join('');
+  document.getElementById('payBox').innerHTML=['con','base','agg'].map(sc=>{const r=R[sc];
+    const gOk=r.paybackGross>=1,cOk=r.paybackContrib>=1;
+    return `<div class="thresh-row" style="flex-direction:column;align-items:stretch;gap:3px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--${sc})">${SCEN_META[sc].label}</span><span class="mono" style="color:var(--text-faint);font-size:11px">CPA $${S[sc].cpa} \u00b7 avg life ${r.avgLife.toFixed(1)}mo</span></div>
+      <div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:11.5px;color:var(--text-muted)">gross GGR LTV $${Math.round(r.ltvGross)}</span><strong class="mono" style="color:${gOk?'var(--accent-green)':'var(--accent-red)'}">${r.paybackGross.toFixed(2)}&times;</strong></div>
+      <div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:11.5px;color:var(--text-muted)">contribution LTV $${Math.round(r.ltvContrib)}</span><strong class="mono" style="color:${cOk?'var(--accent-green)':'var(--accent-red)'}">${r.paybackContrib.toFixed(2)}&times;</strong></div>
+    </div>`;}).join('');
   const items=[['Gross Gaming Revenue',100],['Bonuses (&rarr; NGR)',-G.bonus],['Provider rev share',-G.revshare],['DR gaming tax',-G.gamingtax],['Payment processing',-G.psp]];
   let html=items.map(([lbl,amt])=>`<div class="wf-row"><span style="color:${amt<0?'var(--text-muted)':'var(--text-primary)'}">${lbl}</span><span style="color:${amt<0?'var(--accent-red)':'var(--text-primary)'}">${amt<0?'-$'+Math.abs(amt):'$'+amt}</span></div>`).join('');
   html+=`<div class="wf-row wf-total"><span>Contribution margin</span><span style="color:var(--accent-green)">$${Math.round(contribMargin()*100)}</span></div>`;
